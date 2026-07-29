@@ -1,0 +1,57 @@
+dataset:
+  init_sensor_timeframes: [0, 5, 10, 15, 20]
+  data_dir: './data/turbulent/data'
+  array_layout: 'TWHC'                        # Match TurbulentFlow-MeanField preprocessing
+  future_prediction_range: null               # For random future prediction: e.g. [1, 5] (predicts frame in [max(sensors)+1, max(sensors)+5])z'z
+  n_fullstate_timeframes_per_chunk: 1
+  n_samplings_per_chunk: 1
+  resolution: [48, 128]
+  n_sensors: 128
+  sensor_generator: 'LHS'                     #  LHS | WakeShearLHS
+  embedding_generator: 'Voronoi'              #  Voronoi | SoftVoronoi | Mask | Vector
+  dropout_probabilities: [0.05, 0.04, 0.03, 0.02, 0.01]   # Probabilities for random sensor dropout
+  seed: 1
+  write_to_disk: true                         # Cache precomputed dataset tensors to disk
+
+architecture:
+  model_name: 'catonet-transolver'            # catonet-afno | catonet-transolver | flronet-fno | fno | afno | transolver
+  n_channels: 1                               # 1 for Turbulent Flow, 3 for Wind Turbine Wake
+  embedding_dim: 64
+  # Spectral/FNO Specific Settings
+  n_fno_layers: 4
+  n_hmodes: 32
+  n_wmodes: 64
+  n_tmodes: 2
+  # Transolver Specific Settings
+  n_trans_layers: 4
+  n_trans_hidden: 64
+  n_trans_head: 8
+  slice_num: 64
+  trans_dropout: 0.0
+  # Mean Field and CATO Settings
+  n_stacked_networks: 2
+  use_mean_field: 'operator'                  # operator | branch_output | voronoi_output | none
+  mean_field_hidden: 32
+  mean_field_time_embed_dim: 32
+
+training:
+  from_checkpoint: null                       # Path to .pt file to resume training, or null to start from scratch
+  train_batch_size: 2
+  val_batch_size: 2
+  learning_rate: 1e-4
+  n_epochs: 100
+  patience: 10
+  tolerance: 0.0
+  save_frequency: 1
+  freeze_branchnets: false
+  freeze_trunknets: false
+  freeze_bias: false
+
+evaluate:
+  from_checkpoint: 'checkpoints_best/flronettransolver90.pt'
+  is_load_sensor_pos: false                   # Load fixed positions from sensor_position_path (true) or generate dynamically (false)
+  sensor_position_path: 
+  is_generate_plots: false
+  n_dropout_sensors: 0
+  noise_level: 0
+  init_fullstate_timeframes: [17]

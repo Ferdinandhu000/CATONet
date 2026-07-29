@@ -1,0 +1,13 @@
+torch>=2.4.1
+torchvision
+numpy
+matplotlib
+pyyaml
+tqdm
+h5py
+pandas
+seaborn
+einops
+timm
+imageio
+colormaps
